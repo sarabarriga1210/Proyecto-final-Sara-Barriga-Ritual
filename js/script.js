@@ -4,27 +4,11 @@
 let elementoHora = document.getElementById("hora");
 let elementoEstado = document.getElementById("estado");
 
-
 /* HORA INICIAL */
 
 let horas = 22;
 let minutos = 47;
 let segundos = 0;
-
-
-/* RECUPERAR LA HORA GUARDADA */
-
-let horaGuardada = localStorage.getItem("horaNoduz");
-
-if (horaGuardada != null) {
-
-    let partesHora = horaGuardada.split(":");
-
-    horas = Number(partesHora[0]);
-    minutos = Number(partesHora[1]);
-    segundos = Number(partesHora[2]);
-
-}
 
 elementoEstado.textContent = "PROTOCOLO DE DESCONEXIÓN DISPONIBLE";
 
@@ -38,11 +22,6 @@ function actualizarReloj() {
     let s = String(segundos).padStart(2, "0");
 
     elementoHora.textContent = h + ":" + m + ":" + s;
-
-    localStorage.setItem(
-        "horaNoduz",
-        h + ":" + m + ":" + s
-    );
 
     segundos = segundos + 1;
 
@@ -92,50 +71,15 @@ textoFrase3.textContent = "Tu próxima activación está programada para las 6:0
 textoFrase4.textContent = "Sigue las indicaciones.";
 
 
-/* ELEMENTOS DE LAS INSTRUCCIONES */
+/* ELEMENTOS DE LA INSTRUCCIÓN */
 
 let contenedorInstruccion = document.getElementById("contenedor-instruccion");
 let flecha = document.getElementById("flecha");
 let textoInstruccion = document.getElementById("texto-instruccion");
-let avisoAudio = document.getElementById("aviso-audio");
 
 flecha.textContent = "↑";
 
 textoInstruccion.textContent = "Desliza hacia arriba para iniciar";
-
-
-/* ACTIVAR MÚSICA CON EL PRIMER TOQUE */
-
-let primerToqueRealizado = false;
-
-function activarMusicaInicial() {
-
-    if (primerToqueRealizado == true) {
-        return;
-    }
-
-    primerToqueRealizado = true;
-
-    if (window.parent.iniciarMusica) {
-
-        window.parent.iniciarMusica();
-
-    }
-
-    avisoAudio.style.opacity = "0";
-
-    setTimeout(function () {
-
-        avisoAudio.style.display = "none";
-
-    }, 800);
-
-}
-
-document.addEventListener(
-    "pointerdown",
-    activarMusicaInicial
-);
 
 
 /* APARICIÓN PROGRESIVA DE LOS MENSAJES */
@@ -195,8 +139,6 @@ function empezarToque(evento) {
     if (evento.touches.length == 1) {
 
         inicioY = evento.touches[0].clientY;
-
-        activarMusicaInicial();
 
     }
 

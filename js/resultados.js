@@ -211,8 +211,10 @@ let explicacionesImpactos = {
 
 /* EVALUACIÓN FIJA DE LAS 16 ACTIVIDADES */
 
-fetch("cuota.json")
+/* Cargar cuota.json para que todos reciban
+   la misma evaluación de la rutina completa. */
 
+fetch("cuota.json")
     .then(function(respuesta) {
 
         if (!respuesta.ok) {
@@ -222,7 +224,6 @@ fetch("cuota.json")
         return respuesta.json();
 
     })
-
     .then(function(datos) {
 
         calcularAreas(datos);
@@ -238,7 +239,6 @@ fetch("cuota.json")
         mostrarConclusion();
 
     })
-
     .catch(function(error) {
 
         console.log("Error al calcular resultados:", error);
@@ -431,30 +431,6 @@ function calcularPromedio() {
     puntajeGeneral.textContent = promedio + " / 100";
 
 
-    /* GUARDAR EL PROMEDIO GENERAL */
-
-    localStorage.setItem(
-        "promedioGeneral",
-        promedio
-    );
-
-
-    /* GUARDAR LOS PUNTAJES DE LAS NUEVE ÁREAS */
-
-    let puntajesAreas = {};
-
-    for (let nombreArea in areas) {
-
-        puntajesAreas[nombreArea] = areas[nombreArea].puntaje;
-
-    }
-
-    localStorage.setItem(
-        "puntajesAreas",
-        JSON.stringify(puntajesAreas)
-    );
-
-
     if (promedio >= 70) {
 
         mensajeGeneral.textContent =
@@ -488,14 +464,6 @@ function mostrarDesviacion() {
 
     puntajeDesviacion.textContent =
         cantidadDesviaciones + " / 4";
-
-
-    /* GUARDAR LA CANTIDAD DE DESVIACIONES */
-
-    localStorage.setItem(
-        "cantidadDesviaciones",
-        cantidadDesviaciones
-    );
 
 
     /* ESTADO VISUAL DEL ÍNDICE */
@@ -588,6 +556,9 @@ function mostrarDesviacion() {
 
 /* IMPACTO DE TUS DECISIONES */
 
+/* Mostrar únicamente los cuatro mensajes de
+   las actividades seleccionadas mediante likes. */
+
 function mostrarPreferencias() {
 
     tituloPreferencias.textContent =
@@ -674,14 +645,6 @@ function mostrarConclusion() {
     let protocoloEnergetico = true;
 
 
-    /* GUARDAR EL ESTADO INICIAL DE LA COMPENSACIÓN */
-
-    localStorage.setItem(
-        "compensacionEnergetica",
-        "pendiente"
-    );
-
-
     if (cantidadDesviaciones >= 3) {
 
         textoConclusion.textContent =
@@ -704,154 +667,109 @@ function mostrarConclusion() {
 
 /* GESTO DE AMPLIACIÓN DE LAS TARJETAS */
 
-/* LAS TARJETAS SOLO SE ABREN Y CIERRAN
-   MEDIANTE EL GESTO DE PELLIZCO EN TOUCH. */
+/* CONSERVAMOS EL GESTO QUE YA FUNCIONABA. */
+
+let tarjetasAreas = document.getElementsByClassName("area");
+
+for (let i = 0; i < tarjetasAreas.length; i++) {
+
+    let areaActual = tarjetasAreas[i];
+
+    let distanciaInicial = 0;
+    let gestoRealizado = false;
 
 
-/* INICIALIZAR LOS GESTOS TÁCTILES */
+    /* CUANDO LOS DOS DEDOS TOCAN LA TARJETA */
 
-function inicializarGestos() {
+    areaActual.ontouchstart = function(evento) {
 
-    let tarjetasAreas = document.getElementsByClassName("area");
-
-    for (let i = 0; i < tarjetasAreas.length; i++) {
-
-        let areaActual = tarjetasAreas[i];
-
-        let resumenArea = areaActual.querySelector("summary");
-
-        let distanciaInicial = 0;
-        let gestoRealizado = false;
-
-
-        /* BLOQUEAR LA APERTURA AUTOMÁTICA POR TOQUE */
-
-        resumenArea.onclick = function(evento) {
+        if (evento.touches.length == 2) {
 
             evento.preventDefault();
 
-        };
+            let dedo1 = evento.touches[0];
+            let dedo2 = evento.touches[1];
 
+            let diferenciaX = dedo2.clientX - dedo1.clientX;
+            let diferenciaY = dedo2.clientY - dedo1.clientY;
 
-        /* CUANDO LOS DOS DEDOS TOCAN LA TARJETA */
-
-        areaActual.ontouchstart = function(evento) {
-
-            if (evento.touches.length == 2) {
-
-                evento.preventDefault();
-
-                let dedo1 = evento.touches[0];
-                let dedo2 = evento.touches[1];
-
-                let diferenciaX = dedo2.clientX - dedo1.clientX;
-                let diferenciaY = dedo2.clientY - dedo1.clientY;
-
-                distanciaInicial = Math.sqrt(
-                    diferenciaX * diferenciaX +
-                    diferenciaY * diferenciaY
-                );
-
-                gestoRealizado = false;
-
-            }
-
-        };
-
-
-        /* CUANDO LOS DEDOS SE MUEVEN */
-
-        areaActual.ontouchmove = function(evento) {
-
-            if (evento.touches.length == 2) {
-
-                evento.preventDefault();
-
-                let dedo1 = evento.touches[0];
-                let dedo2 = evento.touches[1];
-
-                let diferenciaX = dedo2.clientX - dedo1.clientX;
-                let diferenciaY = dedo2.clientY - dedo1.clientY;
-
-                let distanciaActual = Math.sqrt(
-                    diferenciaX * diferenciaX +
-                    diferenciaY * diferenciaY
-                );
-
-                let cambioDistancia = distanciaActual - distanciaInicial;
-
-
-                /* SEPARAR LOS DEDOS: AMPLIAR */
-
-                if (cambioDistancia > 30 && gestoRealizado == false) {
-
-                    areaActual.open = true;
-
-                    areaActual.className = "area ampliada";
-
-                    gestoRealizado = true;
-
-                }
-
-
-                /* JUNTAR LOS DEDOS: CERRAR */
-
-                if (cambioDistancia < -30 && gestoRealizado == false) {
-
-                    areaActual.open = false;
-
-                    areaActual.className = "area";
-
-                    gestoRealizado = true;
-
-                }
-
-            }
-
-        };
-
-
-        /* CUANDO LOS DEDOS SE LEVANTAN */
-
-        areaActual.ontouchend = function(evento) {
-
-            if (evento.touches.length < 2) {
-
-                distanciaInicial = 0;
-
-                gestoRealizado = false;
-
-            }
-
-        };
-
-
-        /* SI EL GESTO SE INTERRUMPE */
-
-        areaActual.ontouchcancel = function() {
-
-            distanciaInicial = 0;
+            distanciaInicial = Math.sqrt(
+                diferenciaX * diferenciaX +
+                diferenciaY * diferenciaY
+            );
 
             gestoRealizado = false;
 
-        };
+        }
 
-    }
+    };
+
+
+    /* CUANDO LOS DEDOS SE MUEVEN */
+
+    areaActual.ontouchmove = function(evento) {
+
+        if (evento.touches.length == 2) {
+
+            evento.preventDefault();
+
+            let dedo1 = evento.touches[0];
+            let dedo2 = evento.touches[1];
+
+            let diferenciaX = dedo2.clientX - dedo1.clientX;
+            let diferenciaY = dedo2.clientY - dedo1.clientY;
+
+            let distanciaActual = Math.sqrt(
+                diferenciaX * diferenciaX +
+                diferenciaY * diferenciaY
+            );
+
+            let cambioDistancia = distanciaActual - distanciaInicial;
+
+            if (cambioDistancia > 30 && gestoRealizado == false) {
+
+                areaActual.open = true;
+                areaActual.className = "area ampliada";
+
+                gestoRealizado = true;
+
+            }
+
+            if (cambioDistancia < -30 && gestoRealizado == false) {
+
+                areaActual.open = false;
+                areaActual.className = "area";
+
+                gestoRealizado = true;
+
+            }
+
+        }
+
+    };
+
+
+    /* CUANDO LOS DEDOS SE LEVANTAN */
+
+    areaActual.ontouchend = function(evento) {
+
+        if (evento.touches.length < 2) {
+
+            distanciaInicial = 0;
+            gestoRealizado = false;
+
+        }
+
+    };
+
+
+    /* SI EL GESTO SE INTERRUMPE */
+
+    areaActual.ontouchcancel = function() {
+
+        distanciaInicial = 0;
+        gestoRealizado = false;
+
+    };
 
 }
-
-
-/* ACTIVAR LOS GESTOS AL ABRIR LA PÁGINA */
-
-inicializarGestos();
-
-
-/* VOLVER A ACTIVAR LOS GESTOS CUANDO SAFARI
-   MUESTRE LA PÁGINA O REGRESE A ELLA */
-
-window.addEventListener("pageshow", function() {
-
-    inicializarGestos();
-
-});
-
