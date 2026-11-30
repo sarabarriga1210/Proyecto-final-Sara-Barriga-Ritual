@@ -4,6 +4,7 @@
 let elementoHora = document.getElementById("hora");
 let elementoEstado = document.getElementById("estado");
 
+
 /* HORA INICIAL */
 
 let horas = 22;
